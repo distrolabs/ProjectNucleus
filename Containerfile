@@ -2,8 +2,9 @@ FROM ghcr.io/arctinelabs/arctineos:latest
 
 RUN printf '[sysroot]\nreadonly = true\n' \
     > /usr/lib/ostree/prepare-root.conf && \
+    printf 'reproducible=yes\nhostonly=no\ncompress=zstd\nadd_dracutmodules+=" bootc ostree "' \
+    | tee "/usr/lib/dracut/dracut.conf.d/30-bootcrew-bootc-container-build.conf" && \
     dracut --force "$(find /usr/lib/modules -maxdepth 1 -type d | grep -v -E "*.img" | tail -n 1)/initramfs.img"
-
 
 
 LABEL \
